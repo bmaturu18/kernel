@@ -1285,30 +1285,15 @@ static int __maybe_unused geni_i2c_runtime_suspend(struct device *dev)
 
 	disable_irq(gi2c->irq);
 
-	/*
- * Pause the GPI channels before powering down the SE. Pause and resume
- * operate on the whole GPII, so a single call covers both TX and RX.
- */
-	if (gi2c->gpi_mode) {
-	ret = dmaengine_pause(gi2c->tx_c);
-	if (ret)
-	goto err_enable_irq;
-	}
-
 	if (gi2c->dev_data->power_off) {
 		ret = gi2c->dev_data->power_off(&gi2c->se);
-		if (ret)
-		goto err_resume_dma;
+		if (ret) {
+			enable_irq(gi2c->irq);
+			return ret;
+		}
 	}
 
 	return 0;
-	err_resume_dma:
-	if (gi2c->gpi_mode)
-		dmaengine_resume(gi2c->tx_c);
-	err_enable_irq:
-	enable_irq(gi2c->irq);
-
-	return ret;
 }
 
 static int __maybe_unused geni_i2c_runtime_resume(struct device *dev)
@@ -1322,21 +1307,9 @@ static int __maybe_unused geni_i2c_runtime_resume(struct device *dev)
 			return ret;
 	}
 
-	if (gi2c->gpi_mode) {
-	ret = dmaengine_resume(gi2c->tx_c);
-	if (ret)
-	goto err_power_off;
-	}
-
 	enable_irq(gi2c->irq);
 
 	return 0;
-
-	err_power_off:
-	if (gi2c->dev_data->power_off)
-		gi2c->dev_data->power_off(&gi2c->se);
-
-	return ret;
 }
 
 static int __maybe_unused geni_i2c_suspend_noirq(struct device *dev)
