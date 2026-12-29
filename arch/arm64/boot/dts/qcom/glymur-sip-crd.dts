@@ -8,12 +8,6 @@
 #include "glymur-sip.dtsi"
 #include "glymur-crd.dtsi"
 
-/* Not present on SiP designs */
-/delete-node/ &pmh0104_l_e1;
-/delete-node/ &pmh0104_l1_thermal;
-/delete-node/ &pmh0110_h_e0;
-/delete-node/ &pmh0110_h0_thermal;
-
 / {
 	model = "Qualcomm Technologies, Inc. Glymur CRD (SiP)";
 	compatible = "qcom,glymur-sip-crd", "qcom,glymur";
