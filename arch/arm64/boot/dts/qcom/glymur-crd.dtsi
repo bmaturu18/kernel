@@ -521,7 +521,17 @@
 		};
 	};
 
-	regulators-1 {
+	/*
+	 * Named regulators-5..7 (not 1/3/4) so these node paths don't
+	 * collide with glymur-sip.dtsi's own regulators-0..4, which use
+	 * a different pmic-id-to-index mapping. Both dtsi files are
+	 * included together by glymur-sip-crd.dts; identical node names
+	 * with different qcom,pmic-id values get merged by dtc into a
+	 * single corrupted node (wrong pmic-id plus leftover child
+	 * nodes from the other PMIC), producing bogus RPMh resource
+	 * names. The node name itself carries no binding semantics.
+	 */
+	regulators-5 {
 		compatible = "qcom,pmcx0102-rpmh-regulators";
 		qcom,pmic-id = "C_E1";
 
@@ -602,7 +612,7 @@
 		};
 	};
 
-	regulators-3 {
+	regulators-6 {
 		compatible = "qcom,pmh0110-rpmh-regulators";
 		qcom,pmic-id = "F_E1";
 
@@ -635,7 +645,7 @@
 		};
 	};
 
-	regulators-4 {
+	regulators-7 {
 		compatible = "qcom,pmh0110-rpmh-regulators";
 		qcom,pmic-id = "H_E0";
 

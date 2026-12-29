@@ -8,7 +8,63 @@
 #include "glymur-sip.dtsi"
 #include "glymur-crd.dtsi"
 
+/* Not present on SiP designs */
+/delete-node/ &pmh0104_l_e1;
+/delete-node/ &pmh0104_l1_thermal;
+/delete-node/ &pmh0110_h_e0;
+/delete-node/ &pmh0110_h0_thermal;
+
 / {
 	model = "Qualcomm Technologies, Inc. Glymur CRD (SiP)";
 	compatible = "qcom,glymur-sip-crd", "qcom,glymur";
+};
+
+/*
+ * glymur-crd.dtsi wires several CRD peripherals to its own H_E0 PMIC
+ * rails. The H_E0 PMIC isn't populated on SiP designs (see the
+ * delete-node block above), so those assignments are invalid here and,
+ * since glymur-crd.dtsi is included after glymur-sip.dtsi, they clobber
+ * the correct SiP-specific supplies glymur-sip.dtsi already set on the
+ * same nodes. Restore glymur-sip.dtsi's values so they win.
+ */
+&usb_0_hsphy {
+	vdda12-supply = <&vreg_l4c_e0>;
+};
+
+&usb_0_qmpphy {
+	vdda-pll-supply = <&vreg_l4c_e0>;
+};
+
+&usb_1_hsphy {
+	vdda12-supply = <&vreg_l4c_e0>;
+};
+
+&usb_1_qmpphy {
+	vdda-phy-supply = <&vreg_l1c_e0>;
+	vdda-pll-supply = <&vreg_l4c_e0>;
+};
+
+&usb_mp_hsphy0 {
+	vdd-supply = <&vreg_l2c_e0>;
+	vdda12-supply = <&vreg_l4c_e0>;
+};
+
+&usb_mp_hsphy1 {
+	vdd-supply = <&vreg_l2c_e0>;
+	vdda12-supply = <&vreg_l4c_e0>;
+};
+
+&usb_mp_qmpphy0 {
+	vdda-phy-supply = <&vreg_l2c_e0>;
+	vdda-pll-supply = <&vreg_l4c_e0>;
+};
+
+&usb_mp_qmpphy1 {
+	vdda-phy-supply = <&vreg_l2c_e0>;
+	vdda-pll-supply = <&vreg_l4c_e0>;
+};
+
+&pcie5_phy {
+	vdda-pll-supply = <&vreg_l4c_e0>;
+	vdda-refgen1p2-supply = <&vreg_l4c_e0>;
 };
